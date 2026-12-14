@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0A1224">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ArtScan</title>
+<style>
+:root{
+  /* Paleta ArtScan — ajusta aqui para igualar exatamente o PowerPoint */
+  --bg:#0A1224;
+  --bg2:#101C36;
+  --card:#14233F;
+  --card2:#1A2D4F;
+  --line:rgba(160,195,255,.14);
+  --accent:#3FA9F5;
+  --accent2:#6C8CFF;
+  --light:#EAF2FC;
+  --muted:#8FA3C4;
+  --danger:#FF6B7A;
+  --ok:#4ADE9A;
+  --radius:18px;
+  --nav-h:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050A16;color:var(--light);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 80px rgba(63,169,245,.12)}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+.page{animation:pageIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.pad{padding:0 20px}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 18px) 20px 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.brand span b{color:var(--accent)}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+
+/* Hero */
+.hero{position:relative;margin:8px 20px 0;padding:30px 22px 26px;border-radius:26px;background:
+  radial-gradient(120% 90% at 100% 0%,rgba(63,169,245,.35),transparent 55%),
+  radial-gradient(90% 80% at 0% 100%,rgba(108,140,255,.25),transparent 60%),
+  linear-gradient(160deg,var(--card2),var(--bg2));border:1px solid var(--line);overflow:hidden}
+.hero .logo{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.hero small{display:block;margin-top:18px;color:var(--accent);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.hero h1{font-size:30px;line-height:1.1;margin-top:6px}
+.hero .tag{margin:10px 0 22px;color:var(--muted);font-size:17px}
+.hero .tag b{color:var(--light);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px 18px;border:0;border-radius:14px;font-weight:600;font-size:16px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101F;box-shadow:0 10px 30px rgba(63,169,245,.35)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--light);margin-top:10px}
+.btn.danger{background:rgba(255,107,122,.12);color:var(--danger);border:1px solid rgba(255,107,122,.3)}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:10px}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;padding:28px 20px 12px}
+.sec-head h2{font-size:19px}
+.sec-head a{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600;cursor:pointer}
+
+/* Cards */
+.hscroll{display:flex;gap:14px;overflow-x:auto;padding:0 20px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.feat{flex:0 0 74%;scroll-snap-align:start;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);overflow:hidden;cursor:pointer;animation:rise .5s both;transition:transform .2s}
+.feat:active{transform:scale(.97)}
+.feat img{width:100%;height:170px;object-fit:cover;display:block}
+.feat .t{padding:12px 14px 14px}
+.feat h3{font-size:16px}
+.feat p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.card{border-radius:var(--radius);background:var(--card);border:1px solid var(--line);overflow:hidden;cursor:pointer;position:relative;animation:rise .45s both;transition:transform .2s}
+.card:active{transform:scale(.96)}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.card .t{padding:10px 12px 13px}
+.card h3{font-size:14px;line-height:1.25}
+.card p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:rgba(10,18,36,.65);backdrop-filter:blur(6px);display:grid;place-items:center;border:0;cursor:pointer}
+.heart svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;transition:.2s}
+.heart.on svg{fill:var(--danger);stroke:var(--danger);animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.35)}}
+.chip{flex:0 0 auto;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-size:14px;cursor:pointer;transition:.2s;white-space:nowrap}
+.chip.on{background:var(--accent);color:#04101F;border-color:var(--accent);font-weight:600}
+.search{display:flex;align-items:center;gap:10px;margin:6px 20px 14px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.search svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.search input{flex:1;background:none;border:0;outline:0;padding:14px 0;font-size:16px}
+.search input::placeholder{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:50px 30px}
+.empty svg{width:54px;height:54px;opacity:.5;margin-bottom:10px}
+
+/* Detail */
+.d-hero{position:relative}
+.d-hero img{width:100%;height:340px;object-fit:cover;display:block}
+.d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,36,.55) 0%,transparent 30%,transparent 55%,var(--bg) 100%)}
+.d-bar{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 14px);left:16px;right:16px;display:flex;justify-content:space-between}
+.d-bar .icon-btn{background:rgba(10,18,36,.6);backdrop-filter:blur(8px)}
+.d-bar .icon-btn.on svg{fill:var(--danger);stroke:var(--danger)}
+.d-body{position:relative;z-index:2;margin-top:-50px;padding:0 20px}
+.badge{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(63,169,245,.16);color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.04em}
+.d-body h1{font-size:28px;line-height:1.12;margin:10px 0 4px}
+.d-body .author{color:var(--muted);font-size:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.fact{padding:13px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fact.wide{grid-column:1/-1}
+.fact label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fact span{font-size:15px;font-weight:500}
+.block{margin:0 0 20px;padding:18px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+.block h3{font-size:15px;color:var(--accent);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.block p{margin:0;line-height:1.6;color:#cfdbef;font-size:15px;white-space:pre-line}
+
+/* Scanner */
+.scan{position:relative;height:calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom));background:#000;overflow:hidden}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan .shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,transparent 0,transparent 150px,rgba(5,10,22,.82) 230px)}
+.frame{position:absolute;left:50%;top:44%;width:250px;height:250px;transform:translate(-50%,-50%)}
+.frame i{position:absolute;width:44px;height:44px;border:4px solid var(--accent);border-radius:8px}
+.frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.frame .line{position:absolute;left:8px;right:8px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 14px var(--accent);animation:sweep 2.2s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:8px}50%{top:calc(100% - 10px)}}
+.scan-top{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:0;right:0;text-align:center;font-weight:600}
+.scan-top small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.scan-bottom{position:absolute;left:20px;right:20px;bottom:22px;display:flex;flex-direction:column;gap:10px}
+.scan-msg{position:absolute;left:20px;right:20px;top:calc(44% + 160px);padding:14px 16px;border-radius:14px;background:rgba(255,107,122,.16);border:1px solid rgba(255,107,122,.5);color:#ffd6da;text-align:center;font-size:14px;backdrop-filter:blur(8px);animation:rise .3s both}
+.cam-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:var(--bg)}
+.cam-err svg{width:56px;height:56px;color:var(--accent);margin-bottom:12px}
+.cam-err p{color:var(--muted);line-height:1.5;margin:6px 0 18px}
+
+/* Bottom nav */
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:rgba(12,21,42,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:20}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted);text-decoration:none;cursor:pointer;transition:.2s;position:relative}
+nav a svg{width:23px;height:23px;transition:.25s}
+nav a.on{color:var(--accent)}
+nav a.on svg{transform:translateY(-2px)}
+nav a.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+nav a.qr .pill{width:50px;height:50px;margin-top:-22px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#04101F;box-shadow:0 8px 22px rgba(63,169,245,.45)}
+nav a.qr.on svg{transform:none}
+nav a.qr.on::before{display:none}
+nav a.qr span{margin-top:-2px}
+
+/* Admin */
+.panel-row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:0 20px 10px;animation:rise .4s both}
+.panel-row img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+.panel-row .i{flex:1;min-width:0}
+.panel-row h3{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-row p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.panel-row .act{display:flex;gap:6px}
+.panel-row .icon-btn{width:36px;height:36px}
+.field{margin:0 20px 14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.04em}
+.field input,.field textarea,.field select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:0;font-size:16px}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:110px;resize:vertical}
+.preview{margin:0 20px 14px;height:190px;border-radius:14px;border:1px dashed var(--line);background:var(--card) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);cursor:pointer;overflow:hidden}
+.check{display:flex;align-items:center;gap:10px;margin:0 20px 18px;color:var(--muted)}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.stats{display:flex;gap:10px;padding:0 20px 14px}
+.stat{flex:1;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+
+/* Modal / toast */
+.modal{position:absolute;inset:0;z-index:50;background:rgba(3,7,16,.75);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:380px;padding:22px;border-radius:24px;background:var(--bg2);border:1px solid var(--line);text-align:center;animation:rise .35s both}
+.sheet img.qr{width:230px;height:230px;border-radius:14px;background:#fff;padding:10px;image-rendering:pixelated}
+.sheet h3{margin:14px 0 2px}
+.sheet code{display:block;margin:6px 0 16px;color:var(--muted);font-size:12px;word-break:break-all}
+.sheet .row{display:flex;gap:10px}
+.sheet .row .btn{margin:0}
+#toast{position:absolute;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.hint{margin:0 20px 16px;padding:12px 14px;border-radius:12px;background:rgba(63,169,245,.1);color:#bcd9f5;font-size:13px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="view"></main>
+  <nav id="nav">
+    <a data-r="home" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a data-r="explore" href="#/explorar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Explorar</a>
+    <a data-r="scan" class="qr" href="#/ler"><div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></div><span>Ler QR</span></a>
+    <a data-r="fav" href="#/favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Favoritos</a>
+  </nav>
+  <div id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+'use strict';
+/* ============ Utilidades ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const view = () => $('#view');
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200)}
+const ICON = {
+  qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>'
+};
+
+/* ============ Logótipo ArtScan ============ */
+function logo(size=64){
+  return `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="ArtScan">
+  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FA9F5"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient></defs>
+  <rect width="64" height="64" rx="17" fill="#0E1A33"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="16.5" fill="none" stroke="url(#lg)" stroke-opacity=".5" stroke-width="1.5"/>
+  <g fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 22V14a4 4 0 0 1 4-4h8M42 10h8a4 4 0 0 1 4 4v8M54 42v8a4 4 0 0 1-4 4h-8M22 54h-8a4 4 0 0 1-4-4v-8"/></g>
+  <rect x="19" y="20" width="26" height="22" rx="3" fill="#EAF2FC" opacity=".95"/>
+  <circle cx="26.5" cy="27" r="3" fill="#3FA9F5"/>
+  <path d="M19 40l8-8 5 5 4-4 9 9v0a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z" fill="#6C8CFF"/>
+  <rect x="14" y="46.5" width="36" height="2.6" rx="1.3" fill="#3FA9F5"/>
+</svg>`;
+}
+
+/* ============ Imagens de demonstração (SVG gerado) ============ */
+function art(kind,h=210){
+  const bg=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,24%)"/><stop offset="1" stop-color="hsl(${(h+40)%360},60%,12%)"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/>`;
+  const c=(l,s=65)=>`hsl(${h},${s}%,${l}%)`;
+  let b='';
+  if(kind==='pintura') b=`<circle cx="430" cy="170" r="60" fill="hsl(40,90%,70%)" opacity=".95"/><path d="M0 380 Q150 270 300 360 T600 330V600H0z" fill="${c(34)}"/><path d="M0 450 Q200 360 380 440 T600 410V600H0z" fill="${c(24)}"/><path d="M0 520 Q250 450 600 520V600H0z" fill="${c(15)}"/><rect x="26" y="26" width="548" height="548" fill="none" stroke="hsl(40,50%,60%)" stroke-width="10"/>`;
+  else if(kind==='escultura') b=`<ellipse cx="300" cy="540" rx="150" ry="22" fill="#000" opacity=".3"/><rect x="210" y="470" width="180" height="70" rx="6" fill="${c(55,20)}"/><path d="M300 90c-70 0-105 55-95 125 4 28 18 48 30 64 8 12 8 24 4 40-30 20-70 36-70 100h260c0-64-40-80-70-100-4-16-4-28 4-40 12-16 26-36 30-64 10-70-25-125-93-125z" fill="${c(80,15)}"/><path d="M300 90c-70 0-105 55-95 125" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="6"/>`;
+  else if(kind==='objeto') b=`<circle cx="300" cy="300" r="210" fill="none" stroke="hsl(42,70%,62%)" stroke-width="14"/><circle cx="300" cy="300" r="165" fill="none" stroke="hsl(42,70%,62%)" stroke-width="4" stroke-dasharray="4 10"/><circle cx="300" cy="300" r="110" fill="none" stroke="hsl(42,70%,62%)" stroke-width="6"/><path d="M300 190L322 300 300 410 278 300z" fill="hsl(42,70%,62%)"/><path d="M190 300L300 278 410 300 300 322z" fill="hsl(42,70%,62%)" opacity=".7"/><circle cx="300" cy="90" r="30" fill="none" stroke="hsl(42,70%,62%)" stroke-width="10"/>`;
+  else if(kind==='fotografia') b=`<rect x="70" y="110" width="460" height="380" fill="#EAF2FC"/><rect x="100" y="140" width="400" height="320" fill="hsl(${h},30%,35%)"/><path d="M100 400l110-120 90 90 70-60 130 110v40H100z" fill="hsl(${h},35%,18%)"/><circle cx="410" cy="220" r="34" fill="#EAF2FC" opacity=".85"/><rect x="100" y="140" width="400" height="320" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3"/>`;
+  else if(kind==='ceramica') b=`<ellipse cx="300" cy="545" rx="130" ry="18" fill="#000" opacity=".3"/><path d="M240 110h120l-10 60c70 40 100 110 90 190-10 90-80 170-140 170s-130-80-140-170c-10-80 20-150 90-190z" fill="hsl(18,55%,48%)"/><path d="M215 300q85 40 170 0M210 360q90 40 180 0" fill="none" stroke="hsl(200,60%,85%)" stroke-width="8"/><path d="M262 110h76" stroke="hsl(18,55%,30%)" stroke-width="12" stroke-linecap="round"/>`;
+  else b=`<circle cx="300" cy="300" r="120" fill="${c(55)}"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${bg}${b}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+/* ============ Base de dados (IndexedDB) ============ */
+const DB = {
+  db:null, obras:[],
+  open(){return new Promise((ok,ko)=>{const r=indexedDB.open('artscan_db',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('obras',{keyPath:'id'});
+    r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+  _s(m){return this.db.transaction('obras',m).objectStore('obras')},
+  _p(req){return new Promise((ok,ko)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>ko(req.error)})},
+  async load(){this.obras=(await this._p(this._s('readonly').getAll())).sort((a,b)=>(b.criado||0)-(a.criado||0)); return this.obras},
+  async put(o){await this._p(this._s('readwrite').put(o)); await this.load()},
+  async del(id){await this._p(this._s('readwrite').delete(id)); await this.load()},
+  async clear(){await this._p(this._s('readwrite').clear()); await this.load()},
+  get(id){return this.obras.find(o=>o.id===id)}
+};
+const newId = () => 'obra-' + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-3);
+
+const DEMO = () => { const t=Date.now(); return [
+ {id:'obra-demo01',nome:'Paisagem do Vale do Ave',autor:'Atelier de Artes (turma 12.º A)',data:'2019',categoria:'Pintura',
+  foto:art('pintura',205),destaque:true,criado:t-1,
+  descricao:'Pintura a óleo que retrata o vale ao final do dia, com colinas em camadas sucessivas e um sol baixo sobre o horizonte. A composição joga com o contraste entre os tons frios do primeiro plano e a luz quente do céu.',
+  historia:'Foi realizada ao longo de um período letivo como projeto coletivo da turma. Curiosidade: cada aluno pintou uma das faixas de colinas, e só no fim as camadas foram unidas.',
+  materiais:'Tinta a óleo sobre tela, moldura em madeira de pinho.',origem:'Escola – Atelier de Artes'},
+ {id:'obra-demo02',nome:'Busto em Gesso',autor:'Autor desconhecido',data:'Início do séc. XX',categoria:'Escultura',
+  foto:art('escultura',215),destaque:true,criado:t-2,
+  descricao:'Busto de estudo em gesso, usado em aulas de desenho para treinar volume, luz e sombra. A superfície branca e mate revela com clareza as transições de luz.',
+  historia:'Peças como esta eram o ponto de partida do ensino académico do desenho. Esta cópia faz parte do espólio da escola há várias gerações de alunos.',
+  materiais:'Gesso, base em madeira.',origem:'Espólio antigo da escola'},
+ {id:'obra-demo03',nome:'Astrolábio de Latão (réplica)',autor:'Oficina de Física e Química',data:'Réplica de 2015',categoria:'Instrumentos científicos',
+  foto:art('objeto',38),destaque:true,criado:t-3,
+  descricao:'Réplica de um astrolábio náutico, instrumento usado para medir a altura dos astros sobre o horizonte e determinar a latitude no mar.',
+  historia:'O astrolábio foi essencial para os navegadores portugueses nos Descobrimentos. Esta réplica foi construída por alunos para explicar a navegação astronómica.',
+  materiais:'Latão polido, corda de cânhamo.',origem:'Oficina da escola'},
+ {id:'obra-demo04',nome:'Fotografia da Escola em 1965',autor:'Fotógrafo local (anónimo)',data:'1965',categoria:'Fotografia',
+  foto:art('fotografia',195),destaque:false,criado:t-4,
+  descricao:'Fotografia a preto e branco do edifício escolar e do pátio com alunos, tirada num dia de festa. Documenta o uniforme, o mobiliário e a arquitetura da época.',
+  historia:'Doada por um antigo aluno, é um dos registos mais antigos da vida da escola. Curiosidade: ao fundo, ainda se vê a árvore que foi entretanto abatida.',
+  materiais:'Impressão em prata-gelatina sobre papel.',origem:'Doação de antigo aluno'},
+ {id:'obra-demo05',nome:'Prato de Cerâmica Decorativo',autor:'Oleiros da região do Minho',data:'Anos 70 do séc. XX',categoria:'Cerâmica',
+  foto:art('ceramica',18),destaque:true,criado:t-5,
+  descricao:'Peça de cerâmica vidrada com bandas decorativas azuis sobre fundo terroso, de uso tradicional doméstico e decorativo.',
+  historia:'A olaria é uma das artes populares mais antigas do Norte do país. A decoração segue motivos transmitidos de geração em geração.',
+  materiais:'Barro vermelho, vidrado e pigmentos minerais.',origem:'Norte de Portugal'},
+ {id:'obra-demo06',nome:'Microscópio Óptico Antigo',autor:'Fabricante europeu (não identificado)',data:'c. 1930',categoria:'Instrumentos científicos',
+  foto:art('objeto',160),destaque:false,criado:t-6,
+  descricao:'Microscópio óptico de bancada com corpo metálico e três objetivas, utilizado em aulas de Biologia para observar células e tecidos.',
+  historia:'Resistiu a décadas de uso no laboratório. Ainda funciona, e é por vezes usado em visitas ao museu para mostrar como se observava a vida em miniatura.',
+  materiais:'Metal esmaltado, latão e vidro óptico.',origem:'Laboratório de Biologia da escola'}
+];};
+
+/* ============ Favoritos e definições ============ */
+const Fav = {
+  list(){try{return JSON.parse(localStorage.getItem('artscan_fav')||'[]')}catch{return[]}},
+  has(id){return this.list().includes(id)},
+  toggle(id){let l=this.list();const on=!l.includes(id);l=on?[...l,id]:l.filter(x=>x!==id);localStorage.setItem('artscan_fav',JSON.stringify(l));return on}
+};
+async function sha(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('artscan:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch{return 'p:'+btoa(unescape(encodeURIComponent(s)))}
+}
+const DEFAULT_PW='artscan2026';
+async function checkPw(p){const st=localStorage.getItem('artscan_pw'); return (await sha(p))===(st||await sha(DEFAULT_PW))}
+const isAdmin=()=>sessionStorage.getItem('artscan_admin')==='1';
+
+/* ============ QR: texto codificado ============ */
+function qrText(o){
+  let base=(localStorage.getItem('artscan_base')||'').trim();
+  if(!base && /^https?:/.test(location.protocol)) base=location.href.split('#')[0];
+  return base ? base.replace(/#.*$/,'')+'#/obra/'+o.id : 'ARTSCAN:'+o.id;
+}
+function qrDataUrl(text,cell=8){
+  if(typeof qrcode==='undefined') throw new Error('Biblioteca de QR indisponível (sem ligação à Internet).');
+  const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell,4);
+}
+function parseCode(t){
+  t=String(t||'').trim();
+  const m=t.match(/#\/obra\/([A-Za-z0-9_-]+)/)||t.match(/^ARTSCAN:([A-Za-z0-9_-]+)$/i);
+  return m?m[1]:null;
+}
+
+/* ============ Componentes ============ */
+function favBtn(id,cls='heart'){return `<button class="${cls} ${Fav.has(id)?'on':''}" data-act="fav" data-id="${esc(id)}" aria-label="Favorito">${ICON.heart}</button>`}
+function card(o,i=0){
+  return `<div class="card" style="animation-delay:${i*50}ms" data-act="open" data-id="${esc(o.id)}">
+    <img loading="lazy" src="${o.foto}" alt="${esc(o.nome)}">${favBtn(o.id)}
+    <div class="t"><h3>${esc(o.nome)}</h3><p>${esc(o.categoria||'')}</p></div></div>`;
+}
+function topbar(extra=''){return `<div class="top"><div class="brand">${logo(34)}<span>Art<b>Scan</b></span></div>${extra}</div>`}
+
+/* ============ Vistas ============ */
+function vHome(){
+  const feat=DB.obras.filter(o=>o.destaque); const list=(feat.length?feat:DB.obras).slice(0,8);
+  view().innerHTML=`<div class="page">
+    ${topbar(`<button class="icon-btn" data-act="goto" data-to="#/admin" aria-label="Administração">${ICON.lock}</button>`)}
+    <section class="hero">
+      ${logo(72)}
+      <small>Museu Escolar</small>
+      <h1>Bem-vindo ao ArtScan</h1>
+      <p class="tag"><b>Aponta.</b> <b>Lê.</b> <b>Descobre.</b></p>
+      <button class="btn primary" data-act="goto" data-to="#/ler">${ICON.qr} Ler código QR</button>
+      <button class="btn ghost" data-act="goto" data-to="#/explorar">${ICON.grid} Explorar obras</button>
+    </section>
+    <div class="sec-head"><h2>Obras em destaque</h2><a data-act="goto" data-to="#/explorar">Ver todas</a></div>
+    ${list.length?`<div class="hscroll">${list.map((o,i)=>`
+      <div class="feat" style="animation-delay:${i*70}ms" data-act="open" data-id="${esc(o.id)}">
+        <img loading="lazy" src="${o.foto}" alt="${esc(o.nome)}">
+        <div class="t"><h3>${esc(o.nome)}</h3><p>${esc(o.autor||'')}${o.data?' · '+esc(o.data):''}</p></div></div>`).join('')}</div>`
+      :`<div class="empty">Ainda não há obras na coleção.</div>`}
+  </div>`;
+}
+
+let exploreState={q:'',cat:'Todas'};
+function vExplore(){
+  const cats=['Todas',...new Set(DB.obras.map(o=>o.categoria).filter(Boolean))];
+  view().innerHTML=`<div class="page">
+    ${topbar()}
+    <div class="pad" style="margin-bottom:10px"><h1 style="font-size:26px">Explorar obras</h1></div>
+    <div class="search">${ICON.search}<input id="q" type="search" placeholder="Pesquisar obra, autor, material…" value="${esc(exploreState.q)}" autocomplete="off"></div>
+    <div class="hscroll" id="chips" style="margin-bottom:16px">${cats.map(c=>`<button class="chip ${c===exploreState.cat?'on':''}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div id="grid"></div></div>`;
+  renderGrid();
+}
+function renderGrid(){
+  const q=norm(exploreState.q);
+  const res=DB.obras.filter(o=>(exploreState.cat==='Todas'||o.categoria===exploreState.cat)&&
+    (!q||norm([o.nome,o.autor,o.categoria,o.materiais,o.descricao,o.data,o.origem].join(' ')).includes(q)));
+  $('#grid').innerHTML=res.length?`<div class="grid">${res.map(card).join('')}</div>`
+    :`<div class="empty">${ICON.search}<div>Nenhuma obra encontrada.</div></div>`;
+}
+
+function vFav(){
+  const l=DB.obras.filter(o=>Fav.has(o.id));
+  view().innerHTML=`<div class="page">${topbar()}
+    <div class="pad" style="margin-bottom:14px"><h1 style="font-size:26px">Favoritos</h1></div>
+    ${l.length?`<div class="grid">${l.map(card).join('')}</div>`
+    :`<div class="empty">${ICON.heart.replace('<svg','<svg fill="none" stroke="currentColor" stroke-width="1.6"')}<div>Ainda não guardaste nenhuma obra.<br>Toca no coração para a adicionar aqui.</div></div>`}</div>`;
+}
+
+function vDetail(id){
+  const o=DB.get(id);
+  if(!o){view().innerHTML=`<div class="page">${topbar()}<div class="empty">Obra não encontrada.<br><br><button class="btn primary small" data-act="goto" data-to="#/explorar">Explorar obras</button></div></div>`;return}
+  const f=(l,v,w)=>v?`<div class="fact ${w?'wide':''}"><label>${l}</label><span>${esc(v)}</span></div>`:'';
+  const blk=(t,v)=>v?`<div class="block"><h3>${t}</h3><p>${esc(v)}</p></div>`:'';
+  view().innerHTML=`<div class="page">
+    <div class="d-hero"><img src="${o.foto}" alt="${esc(o.nome)}">
+      <div class="d-bar"><button class="icon-btn" data-act="back" aria-label="Voltar">${ICON.back}</button>
+      <button class="icon-btn ${Fav.has(o.id)?'on':''}" data-act="fav" data-id="${esc(o.id)}" aria-label="Favorito">${ICON.heart}</button></div></div>
+    <div class="d-body">
+      <span class="badge">${esc(o.categoria||'Obra')}</span>
+      <h1>${esc(o.nome)}</h1><div class="author">${esc(o.autor||'Autor desconhecido')}</div>
+      <div class="facts">${f('Data / Período',o.data)}${f('Origem',o.origem)}${f('Materiais',o.materiais,1)}</div>
+      ${blk('Descrição',o.descricao)}${blk('História e curiosidades',o.historia)}
+    </div></div>`;
+  view().scrollTop=0;
+}
+
+/* ============ Leitor QR ============ */
+const Scan={stream:null,raf:0,active:false,last:'',lastT:0,cv:document.createElement('canvas'),
+  async start(){
+    const v=$('#video'); if(!v)return;
+    if(typeof jsQR==='undefined'){this.err('A biblioteca de leitura de QR não foi carregada. Verifica a ligação à Internet.');return}
+    if(!navigator.mediaDevices?.getUserMedia){this.err('Este navegador não permite aceder à câmara. Abre a app por HTTPS (ligação segura).');return}
+    try{
+      this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+      if(!$('#video')){this.stop();return}
+      v.srcObject=this.stream; v.setAttribute('playsinline',''); await v.play();
+      this.active=true; this.loop();
+    }catch(e){
+      const m=e.name==='NotAllowedError'?'Permissão da câmara negada. Autoriza o acesso à câmara nas definições do navegador e tenta de novo.'
+        :e.name==='NotFoundError'?'Não foi encontrada nenhuma câmara neste dispositivo.':'Não foi possível abrir a câmara ('+(e.message||e.name)+').';
+      this.err(m);
+    }
+  },
+  stop(){this.active=false;cancelAnimationFrame(this.raf);if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null}},
+  loop(){
+    if(!this.active)return;
+    const v=$('#video');
+    if(v&&v.readyState>=2&&v.videoWidth){
+      const sc=Math.min(1,720/v.videoWidth), w=Math.round(v.videoWidth*sc), h=Math.round(v.videoHeight*sc);
+      this.cv.width=w;this.cv.height=h;
+      const x=this.cv.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);
+      const d=x.getImageData(0,0,w,h), r=jsQR(d.data,w,h,{inversionAttempts:'attemptBoth'});
+      if(r&&r.data)this.found(r.data);
+    }
+    this.raf=requestAnimationFrame(()=>this.loop());
+  },
+  found(text){
+    const now=Date.now(); if(text===this.last&&now-this.lastT<2500)return;
+    this.last=text;this.lastT=now;
+    const id=parseCode(text), o=id&&DB.get(id);
+    if(o){navigator.vibrate&&navigator.vibrate(70);this.stop();location.hash='#/obra/'+o.id}
+    else this.msg('Código QR não reconhecido. Este código não pertence a nenhuma obra do museu.');
+  },
+  msg(t){const el=$('#scanMsg');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(this._m);this._m=setTimeout(()=>{el.hidden=true},3500)},
+  err(t){const b=$('#camErr');if(!b)return;b.hidden=false;$('#camErrTxt').textContent=t},
+  async fromFile(file){
+    if(!file)return;
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,1400/Math.max(img.width,img.height));
+      c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      const r=typeof jsQR!=='undefined'&&jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});
+      if(r&&r.data){this.last='';this.found(r.data)}else this.msg('Não foi detetado nenhum código QR na imagem.');};
+    img.src=url;
+  }
+};
+function vScan(){
+  view().innerHTML=`<div class="page scan">
+    <video id="video" muted playsinline></video>
+    <div class="shade"></div>
+    <div class="scan-top">Ler código QR<small>Aponta a câmara para o código junto à obra</small></div>
+    <div class="frame"><i></i><i></i><i></i><i></i><div class="line"></div></div>
+    <div class="scan-msg" id="scanMsg" hidden></div>
+    <div class="scan-bottom">
+      <label class="btn ghost" style="margin:0"><input id="qrFile" type="file" accept="image/*" hidden>${ICON.image} Ler QR a partir de uma imagem</label>
+    </div>
+    <div class="cam-err" id="camErr" hidden>${ICON.cam}<h3>Câmara indisponível</h3><p id="camErrTxt"></p>
+      <button class="btn primary small" data-act="retry-cam">Tentar novamente</button>
+      <label class="btn ghost small" style="margin-top:10px"><input id="qrFile2" type="file" accept="image/*" capture="environment" hidden>${ICON.image} Tirar foto / escolher imagem</label></div>
+  </div>`;
+  Scan.start();
+}
+
+/* ============ Administração ============ */
+function vAdminLogin(){
+  view().innerHTML=`<div class="page">${topbar(`<button class="icon-btn" data-act="goto" data-to="#/" aria-label="Voltar">${ICON.back}</button>`)}
+    <div class="pad" style="margin:10px 0 20px"><h1 style="font-size:26px">Área de administração</h1><p style="color:var(--muted)">Acesso reservado a professores e responsáveis do museu.</p></div>
+    <form data-form="login"><div class="field"><label>Palavra-passe</label><input type="password" id="pw" autocomplete="current-password" required></div>
+    <div class="field"><button class="btn primary" type="submit">Entrar</button></div></form>
+    <div class="hint">Palavra-passe inicial: <b>${DEFAULT_PW}</b>. Altera-a depois de entrares, em “Definições”.</div></div>`;
+}
+function vAdmin(){
+  const n=DB.obras.length;
+  view().innerHTML=`<div class="page">${topbar(`<button class="icon-btn" data-act="logout" aria-label="Sair">${ICON.lock}</button>`)}
+    <div class="pad" style="margin-bottom:14px"><h1 style="font-size:26px">Gerir coleção</h1></div>
+    <div class="stats"><div class="stat"><b>${n}</b><span>Obras</span></div><div class="stat"><b>${new Set(DB.obras.map(o=>o.categoria)).size}</b><span>Categorias</span></div></div>
+    <div style="padding:0 20px 14px"><button class="btn primary" data-act="goto" data-to="#/admin/nova">+ Adicionar obra</button></div>
+    <div class="tools">
+      <button class="btn ghost small" data-act="print-all" style="margin:0">Imprimir todos os QR</button>
+      <button class="btn ghost small" data-act="export" style="margin:0">Exportar cópia</button>
+      <label class="btn ghost small" style="margin:0"><input type="file" id="importFile" accept="application/json" hidden>Importar</label>
+      <button class="btn ghost small" data-act="settings" style="margin:0">Definições</button>
+    </div>
+    ${DB.obras.map((o,i)=>`<div class="panel-row" style="animation-delay:${i*40}ms">
+      <img src="${o.foto}" alt=""><div class="i"><h3>${esc(o.nome)}</h3><p>${esc(o.categoria||'')} · ${esc(o.id)}</p></div>
+      <div class="act"><button class="icon-btn" data-act="qr" data-id="${esc(o.id)}" aria-label="QR">${ICON.qr}</button>
+      <button class="icon-btn" data-act="goto" data-to="#/admin/editar/${esc(o.id)}" aria-label="Editar">${ICON.edit}</button>
+      <button class="icon-btn" data-act="delete" data-id="${esc(o.id)}" aria-label="Eliminar" style="color:var(--danger)">${ICON.trash}</button></div></div>`).join('')||'<div class="empty">Sem obras. Adiciona a primeira!</div>'}
+  </div>`;
+}
+let pendingImg=null;
+function vForm(id){
+  const o=id?DB.get(id):null; pendingImg=o?o.foto:null;
+  if(id&&!o){location.hash='#/admin';return}
+  const cats=[...new Set(DB.obras.map(x=>x.categoria).filter(Boolean))];
+  view().innerHTML=`<div class="page">${topbar(`<button class="icon-btn" data-act="goto" data-to="#/admin" aria-label="Voltar">${ICON.back}</button>`)}
+    <div class="pad" style="margin-bottom:14px"><h1 style="font-size:26px">${o?'Editar obra':'Nova obra'}</h1></div>
+    <form data-form="obra" data-id="${o?esc(o.id):''}">
+      <div class="preview" id="prev" style="${o?`background-image:url('${o.foto}')`:''}">${o?'':ICON.image+'<span style="margin-top:6px">Toca para adicionar fotografia</span>'}</div>
+      <input type="file" id="foto" accept="image/*" hidden>
+      <div class="field"><label>Nome da obra *</label><input name="nome" required value="${esc(o?.nome)}"></div>
+      <div class="field"><label>Artista / autor</label><input name="autor" value="${esc(o?.autor)}"></div>
+      <div class="field"><label>Data ou período histórico</label><input name="data" value="${esc(o?.data)}"></div>
+      <div class="field"><label>Categoria *</label><input name="categoria" list="cats" required value="${esc(o?.categoria)}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+      <div class="field"><label>Descrição detalhada</label><textarea name="descricao">${esc(o?.descricao)}</textarea></div>
+      <div class="field"><label>História e curiosidades</label><textarea name="historia">${esc(o?.historia)}</textarea></div>
+      <div class="field"><label>Materiais utilizados</label><input name="materiais" value="${esc(o?.materiais)}"></div>
+      <div class="field"><label>Origem da peça</label><input name="origem" value="${esc(o?.origem)}"></div>
+      <label class="check"><input type="checkbox" name="destaque" ${o?.destaque?'checked':''}> Mostrar em destaque na página inicial</label>
+      <div class="field"><button class="btn primary" type="submit">${o?'Guardar alterações':'Criar obra e gerar QR'}</button></div>
+    </form></div>`;
+}
+
+/* ============ Imagens: redimensionar ============ */
+function fileToDataUrl(file,max=900){return new Promise((ok,ko)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};
+  img.onerror=ko;img.src=u})}
+
+/* ============ QR: modal, download, impressão ============ */
+function showQR(id){
+  const o=DB.get(id); if(!o)return;
+  let url; try{url=qrDataUrl(qrText(o),8)}catch(e){toast(e.message);return}
+  const m=document.createElement('div');m.className='modal';m.id='modal';
+  m.innerHTML=`<div class="sheet"><img class="qr" src="${url}" alt="QR"><h3>${esc(o.nome)}</h3><code>${esc(qrText(o))}</code>
+    <div class="row"><button class="btn primary small" data-act="dl-qr" data-id="${esc(o.id)}" style="flex:1">Descarregar</button>
+    <button class="btn ghost small" data-act="print-one" data-id="${esc(o.id)}" style="flex:1">Imprimir</button></div>
+    <button class="btn ghost small" data-act="close-modal" style="width:100%;margin-top:10px">Fechar</button></div>`;
+  $('#app').appendChild(m);
+}
+function labelCanvas(o){return new Promise(ok=>{
+  const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas');c.width=640;c.height=760;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,640,760);
+    x.drawImage(img,40,40,560,560);x.imageSmoothingEnabled=false;
+    x.fillStyle='#0A1224';x.textAlign='center';x.font='bold 34px Arial';
+    x.fillText(o.nome.length>32?o.nome.slice(0,31)+'…':o.nome,320,655);
+    x.fillStyle='#3a6ea5';x.font='24px Arial';x.fillText('ArtScan · '+(o.categoria||''),320,700);
+    x.fillStyle='#777';x.font='18px Arial';x.fillText(o.id,320,735);ok(c)};
+  img.src=qrDataUrl(qrText(o),12)})}
+async function downloadQR(id){
+  const o=DB.get(id);if(!o)return;const c=await labelCanvas(o);
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='QR-'+o.id+'.png';a.click();
+}
+function printQRs(list){
+  let items;try{items=list.map(o=>({o,u:qrDataUrl(qrText(o),10)}))}catch(e){toast(e.message);return}
+  const w=window.open('','_blank');if(!w){toast('Permite pop-ups para imprimir');return}
+  w.document.write(`<!doctype html><title>QR ArtScan</title><style>body{font-family:Arial;margin:16px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .c{border:1px solid #999;border-radius:8px;padding:10px;text-align:center;break-inside:avoid}.c img{width:100%;image-rendering:pixelated}.c b{display:block;margin-top:6px}.c small{color:#666}</style>
+  <div class="g">${items.map(({o,u})=>`<div class="c"><img src="${u}"><b>${esc(o.nome)}</b><small>ArtScan · ${esc(o.id)}</small></div>`).join('')}</div>
+  <script>onload=()=>setTimeout(()=>print(),300)<\/script>`);w.document.close();
+}
+
+/* ============ Router ============ */
+const navMap={home:'home',explore:'explore',scan:'scan',fav:'fav'};
+function setNav(k){$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===k))}
+async function route(){
+  Scan.stop(); $('#modal')?.remove();
+  const [,a,b,c]=(location.hash||'#/').split('/');
+  const nav=$('#nav');nav.style.display='flex';
+  if(a==='obra'){setNav('');vDetail(b)}
+  else if(a==='explorar'){setNav('explore');vExplore()}
+  else if(a==='ler'){setNav('scan');vScan()}
+  else if(a==='favoritos'){setNav('fav');vFav()}
+  else if(a==='admin'){setNav('');
+    if(!isAdmin())vAdminLogin();
+    else if(b==='nova')vForm(null);
+    else if(b==='editar')vForm(c);
+    else vAdmin();}
+  else{setNav('home');vHome()}
+  if(a!=='obra')view().scrollTop=0;
+}
+window.addEventListener('hashchange',route);
+
+/* ============ Eventos ============ */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act],#prev');if(!el)return;
+  if(el.id==='prev'){$('#foto').click();return}
+  const {act,id,to,c}=el.dataset;
+  switch(act){
+    case 'goto': location.hash=to; break;
+    case 'back': history.length>1?history.back():location.hash='#/'; break;
+    case 'open': location.hash='#/obra/'+id; break;
+    case 'fav': {e.stopPropagation();const on=Fav.toggle(id);
+      $$(`[data-act="fav"][data-id="${id}"]`).forEach(b=>b.classList.toggle('on',on));
+      toast(on?'Adicionada aos favoritos':'Removida dos favoritos');
+      if(location.hash==='#/favoritos')vFav(); break;}
+    case 'cat': exploreState.cat=c;$$('#chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.c===c));renderGrid(); break;
+    case 'retry-cam': $('#camErr').hidden=true;Scan.start(); break;
+    case 'logout': sessionStorage.removeItem('artscan_admin');location.hash='#/';toast('Sessão terminada'); break;
+    case 'qr': showQR(id); break;
+    case 'close-modal': $('#modal')?.remove(); break;
+    case 'dl-qr': downloadQR(id); break;
+    case 'print-one': printQRs([DB.get(id)]); break;
+    case 'print-all': printQRs(DB.obras); break;
+    case 'delete': {const o=DB.get(id);if(o&&confirm(`Eliminar "${o.nome}"?\nO respetivo QR Code deixará de funcionar.`)){await DB.del(id);toast('Obra eliminada');vAdmin()}break;}
+    case 'export': {const b=new Blob([JSON.stringify(DB.obras)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='artscan-colecao.json';a.click();break;}
+    case 'settings': {
+      const base=prompt('Endereço público da app (usado nos QR Codes).\nExemplo: https://o-teu-site.pt/ArtScan.html\nDeixa vazio para usar o endereço atual.',localStorage.getItem('artscan_base')||'');
+      if(base!==null){localStorage.setItem('artscan_base',base.trim());toast('Endereço guardado')}
+      const np=prompt('Nova palavra-passe de administrador (deixa vazio para manter):','');
+      if(np){localStorage.setItem('artscan_pw',await sha(np));toast('Palavra-passe alterada')}
+      break;}
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){exploreState.q=e.target.value;renderGrid()}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='qrFile'||t.id==='qrFile2'){Scan.fromFile(t.files[0]);t.value=''}
+  else if(t.id==='foto'&&t.files[0]){
+    try{pendingImg=await fileToDataUrl(t.files[0]);const p=$('#prev');p.style.backgroundImage=`url('${pendingImg}')`;p.innerHTML=''}catch{toast('Imagem inválida')}
+  } else if(t.id==='importFile'&&t.files[0]){
+    try{const arr=JSON.parse(await t.files[0].text());if(!Array.isArray(arr))throw 0;
+      for(const o of arr){if(o&&o.id&&o.nome)await DB.put(o)} toast('Coleção importada');vAdmin()}catch{toast('Ficheiro inválido')}
+  }
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  if(f.dataset.form==='login'){
+    if(await checkPw($('#pw').value)){sessionStorage.setItem('artscan_admin','1');vAdmin();toast('Sessão iniciada')}
+    else{toast('Palavra-passe incorreta');$('#pw').value=''}
+  } else if(f.dataset.form==='obra'){
+    if(!pendingImg){toast('Adiciona uma fotografia');return}
+    const fd=Object.fromEntries(new FormData(f)), old=f.dataset.id?DB.get(f.dataset.id):null;
+    const o={...(old||{}),id:old?old.id:newId(),nome:fd.nome.trim(),autor:fd.autor.trim(),data:fd.data.trim(),categoria:fd.categoria.trim(),
+      descricao:fd.descricao.trim(),historia:fd.historia.trim(),materiais:fd.materiais.trim(),origem:fd.origem.trim(),
+      destaque:!!fd.destaque,foto:pendingImg,criado:old?old.criado:Date.now()};
+    o.qr=qrText(o);
+    try{await DB.put(o)}catch{toast('Erro ao guardar (armazenamento cheio?)');return}
+    toast(old?'Obra atualizada':'Obra criada');
+    location.hash='#/admin'; if(!old)setTimeout(()=>showQR(o.id),350);
+  }
+});
+
+/* ============ Arranque ============ */
+(async function init(){
+  try{
+    await DB.open(); await DB.load();
+    if(!localStorage.getItem('artscan_seeded')&&DB.obras.length===0){
+      for(const o of DEMO()){o.qr=qrText(o);await DB.put(o)}
+      localStorage.setItem('artscan_seeded','1');
+    }
+  }catch(e){view().innerHTML=`<div class="empty" style="padding-top:120px">Não foi possível iniciar a base de dados.<br><small>${esc(e.message||e)}</small></div>`;return}
+  route();
+})();
+</script>
+</body>
+</html>
